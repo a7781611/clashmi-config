@@ -1,0 +1,522 @@
+# ClashMi / Mihomo config converted from Egern hexsen_1_zrfi.yaml
+# v5 2026-11-29: interval 120s -> 600s (10 min), health-check 300s -> 600s, provider update 3600s -> 86400s (daily)
+# v4 US-first: 节点选择默认美国节点, OpenAI/油管/奈飞/电报/国外媒体/TikTok/自定义均把美国节点放第二位
+# v3 optimized: 2 node pools (free18 + ermaozi), all region groups url-test, tolerance 50, lazy test
+# - Nodes: free-nodes provider (daily updated, jsDelivr, no paid token included)
+# - SSID conditional groups mapped to plain groups (ClashMi has no SSID condition)
+# - Loon .lsr rule_sets dropped, replaced with inline service rules below
+# - MITM CA / scripts / modules / widgets from Egern are NOT included (Clash does not use them)
+# - v2 fix: bare IP-CIDR 187.124.77.8 and 38.190.178.66 -> /32
+port: 7890
+socks-port: 7891
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+external-controller: 127.0.0.1:9090
+dns:
+  enable: true
+  listen: 0.0.0.0:53
+  ipv6: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+  - +.lan
+  - +.local
+  - +.localhost
+  - time.*.com
+  - time.*.gov
+  - pool.ntp.org
+  - +.push.apple.com
+  - mesu.apple.com
+  - captive.apple.com
+  - connectivitycheck.gstatic.com
+  - connectivitycheck.android.com
+  - www.msftconnecttest.com
+  - www.msftncsi.com
+  default-nameserver:
+  - 223.5.5.5
+  - 119.29.29.29
+  nameserver:
+  - https://doh.pub/dns-query
+  - https://dns.alidns.com/dns-query
+  - https://cloudflare-dns.com/dns-query
+  - https://dns.google/dns-query
+  proxy-server-nameserver:
+  - https://doh.pub/dns-query
+  - https://dns.alidns.com/dns-query
+  nameserver-policy:
+    geosite:cn:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+    geosite:private:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+    geosite:geolocation-!cn:
+    - https://cloudflare-dns.com/dns-query
+    - https://dns.google/dns-query
+proxies: []
+proxy-providers:
+  free-nodes:
+    type: http
+    url: https://cdn.jsdelivr.net/gh/free18/v2ray@main/c.yaml
+    interval: 86400
+    path: ./free-nodes.yaml
+    health-check:
+      enable: true
+      interval: 600
+      url: http://www.gstatic.com/generate_204
+  ermaozi-nodes:
+    type: http
+    url: https://cdn.jsdelivr.net/gh/ermaozi/get_subscribe@main/subscribe/clash.yml
+    interval: 86400
+    path: ./ermaozi-nodes.yaml
+    health-check:
+      enable: true
+      interval: 600
+      url: http://www.gstatic.com/generate_204
+proxy-groups:
+- name: FINAL
+  type: select
+  proxies:
+  - DIRECT
+  - 节点选择
+- name: 节点选择
+  type: select
+  proxies:
+  - 美国节点
+  - 自动切换
+  - 香港节点
+  - 狮城节点
+  - 日本节点
+  - 台湾节点
+  - 韩国节点
+  - pakestan
+  - 印度节点
+  - 德国节点
+  - 手动切换
+  - 负载均衡
+  - 故障转移
+  - 代理
+- name: 手动切换
+  type: select
+  use: &id001
+  - free-nodes
+  - ermaozi-nodes
+- name: 自动切换
+  type: url-test
+  proxies:
+  - 香港节点
+  - 狮城节点
+  - 日本节点
+  - 台湾节点
+  - 韩国节点
+  - 美国节点
+  - pakestan
+  - 印度节点
+  - 德国节点
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: 负载均衡
+  type: load-balance
+  proxies:
+  - 香港节点
+  - 狮城节点
+  - 日本节点
+  - 台湾节点
+  - 韩国节点
+  - 美国节点
+  - pakestan
+  - 印度节点
+  - 德国节点
+  - 自动切换
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  strategy: consistent-hashing
+  timeout: 3000
+- name: 故障转移
+  type: fallback
+  proxies:
+  - 香港节点
+  - 日本节点
+  - 狮城节点
+  - 美国节点
+  - 印度节点
+  - pakestan
+  - 韩国节点
+  - 台湾节点
+  - 德国节点
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+- name: 代理
+  type: select
+  use: *id001
+- name: 自定义
+  type: select
+  proxies:
+  - 美国节点
+  - 香港节点
+  - 狮城节点
+  - 日本节点
+  - 台湾节点
+  - 韩国节点
+  - pakestan
+  - 印度节点
+  - 德国节点
+- name: 苹果服务
+  type: select
+  proxies:
+  - DIRECT
+  - 节点选择
+- name: Paypal
+  type: select
+  proxies:
+  - DIRECT
+  - 节点选择
+- name: 奈飞视频
+  type: select
+  proxies:
+  - 节点选择
+  - 美国节点
+  - 狮城节点
+  - 香港节点
+  - 台湾节点
+  - 日本节点
+  - 韩国节点
+  - pakestan
+  - 印度节点
+  url: http://cp.cloudflare.com/generate_204
+  interval: 600
+- name: 油管视频
+  type: select
+  proxies:
+  - 节点选择
+  - 美国节点
+  - 香港节点
+  - 狮城节点
+  - 韩国节点
+  - 日本节点
+  - 台湾节点
+  - pakestan
+  - 印度节点
+  url: http://cp.cloudflare.com/generate_204
+  interval: 600
+- name: OpenAI
+  type: select
+  proxies:
+  - 节点选择
+  - 美国节点
+  - 日本节点
+  - 韩国节点
+  - 狮城节点
+  - 台湾节点
+  - pakestan
+  - 印度节点
+- name: TikTok
+  type: select
+  proxies:
+  - 美国节点
+  - 狮城节点
+  - 日本节点
+  - 韩国节点
+  - pakestan
+  - 印度节点
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+- name: 电报消息
+  type: select
+  proxies:
+  - 节点选择
+  - 美国节点
+  - 香港节点
+  - 狮城节点
+  - 日本节点
+  - 台湾节点
+  - 韩国节点
+  - pakestan
+  - 印度节点
+  url: http://cp.cloudflare.com/generate_204
+  interval: 600
+- name: 国外媒体
+  type: select
+  proxies:
+  - 节点选择
+  - 美国节点
+  - 狮城节点
+  - 香港节点
+  - 台湾节点
+  - 韩国节点
+  - 日本节点
+  - pakestan
+  - 印度节点
+  url: http://cp.cloudflare.com/generate_204
+  interval: 600
+- name: 香港节点
+  type: url-test
+  use: *id001
+  filter: (?i)(港|HK|Hong)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: 狮城节点
+  type: url-test
+  use: *id001
+  filter: (?i)(新加坡|坡|狮城|SG|Singapore)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: 日本节点
+  type: url-test
+  use: *id001
+  filter: (?i)(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: 台湾节点
+  type: url-test
+  use: *id001
+  filter: (?i)(台|TW|Tai)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: 韩国节点
+  type: url-test
+  use: *id001
+  filter: (?i)(KR|Korea|KOR|首尔|韩|韓)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: 美国节点
+  type: url-test
+  use: *id001
+  filter: (?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: pakestan
+  type: url-test
+  use: *id001
+  filter: (?i)(基|PK)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: 印度节点
+  type: url-test
+  use: *id001
+  filter: (?i)(印|In)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: 德国节点
+  type: url-test
+  use: *id001
+  filter: (?i)(德|de)
+  url: http://www.gstatic.com/generate_204
+  interval: 600
+  timeout: 3000
+  tolerance: 50
+  lazy: true
+- name: SSID节点选择
+  type: select
+  proxies:
+  - 节点选择
+  - DIRECT
+- name: SSID FINEL
+  type: select
+  proxies:
+  - FINAL
+  - DIRECT
+- name: SSID自定义
+  type: select
+  proxies:
+  - 自定义
+  - DIRECT
+- name: SSID苹果服务
+  type: select
+  proxies:
+  - 苹果服务
+  - DIRECT
+- name: SSID OpenAI
+  type: select
+  proxies:
+  - OpenAI
+  - DIRECT
+- name: SSID TikTok
+  type: select
+  proxies:
+  - TikTok
+  - DIRECT
+- name: SSID奈飞
+  type: select
+  proxies:
+  - 奈飞视频
+  - DIRECT
+- name: SSID国外媒体
+  type: select
+  proxies:
+  - 国外媒体
+  - DIRECT
+- name: SSID电报
+  type: select
+  proxies:
+  - 电报消息
+  - DIRECT
+- name: SSID油管
+  type: select
+  proxies:
+  - 油管视频
+  - DIRECT
+rules:
+- IP-CIDR,10.0.0.0/8,DIRECT
+- IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+- DOMAIN-SUFFIX,relayrouter.app,SSID节点选择
+- DOMAIN-SUFFIX,xingchiapi.com,SSID节点选择
+- DOMAIN,rightapi.io,SSID节点选择
+- DOMAIN-SUFFIX,4router.net,SSID节点选择
+- DOMAIN-SUFFIX,friendli.ai,SSID节点选择
+- DOMAIN-SUFFIX,bdcom.cn,SSID节点选择
+- DOMAIN-SUFFIX,745773.xyz,SSID节点选择
+- DOMAIN-SUFFIX,cc.cd,SSID节点选择
+- DOMAIN-SUFFIX,yes.vg,SSID节点选择
+- IP-CIDR,38.190.178.66/32,SSID OpenAI
+- DOMAIN-SUFFIX,true-sota.com,SSID节点选择
+- IP-CIDR,187.124.77.8/32,SSID节点选择
+- IP-CIDR,38.190.178.66/32,SSID节点选择
+- DOMAIN-SUFFIX,freemodel.dev,SSID节点选择
+- DOMAIN-SUFFIX,03kan.com,DIRECT
+- DOMAIN-SUFFIX,bytecatcode.org,SSID节点选择
+- DOMAIN-SUFFIX,newcli.com,SSID节点选择
+- DOMAIN-SUFFIX,nodeai.cc,SSID节点选择
+- DOMAIN-SUFFIX,foxcoding.ai,SSID节点选择
+- DOMAIN-SUFFIX,ai.clol.site,SSID节点选择
+- DOMAIN-SUFFIX,liaobots.work,SSID节点选择
+- DOMAIN-SUFFIX,fuckip.me,SSID节点选择
+- DOMAIN-SUFFIX,hark.site,SSID节点选择
+- DOMAIN,auth.hark.com,SSID OpenAI
+- DOMAIN-SUFFIX,hark.com,SSID OpenAI
+- DOMAIN,america.api.translate.zvo.cn,SSID节点选择
+- IP-CIDR,141.98.197.93/32,SSID节点选择
+- DOMAIN,gorouter.app,SSID OpenAI
+- DOMAIN,kktoken.cc,SSID OpenAI
+- DOMAIN,seekai.cc,SSID节点选择
+- DOMAIN,tabitoken.com,SSID OpenAI
+- DOMAIN-KEYWORD,missav,SSID节点选择
+- DOMAIN,api.42w.shop,SSID OpenAI
+- DOMAIN,www.xvv1deos.com,SSID节点选择
+- DOMAIN,agentrouter.org,SSID节点选择
+- DOMAIN,anyrouter.top,SSID OpenAI
+- DOMAIN,www.telebox.online,SSID OpenAI
+- DOMAIN,hnts.ymuuy.com,SSID节点选择
+- DOMAIN,yzy0916.q8nsderug.com,SSID节点选择
+- DOMAIN,featureassets.org,SSID OpenAI
+- DOMAIN,apple-relay.apple.com,SSID OpenAI
+- DOMAIN,apple-relay.fastly-edge.com,SSID OpenAI
+- DOMAIN,apple-relay.cloudflare.com,SSID OpenAI
+- DOMAIN,gateway.icloud.com,SSID OpenAI
+- DOMAIN,guzzoni.apple.com,SSID OpenAI
+- DOMAIN,cp4.cloudflare.com,SSID OpenAI
+- DOMAIN,gspe1-ssl.ls.apple.com,SSID OpenAI
+- DOMAIN,apps.mzstatic.com,SSID OpenAI
+- DOMAIN,centralus-pa03.augloop.svc.cloud.microsoft,SSID OpenAI
+- DOMAIN,hexsen-my.sharepoint.com,SSID OpenAI
+- DOMAIN,mss.office.com,SSID OpenAI
+- DOMAIN,outlook.office365.com,SSID OpenAI
+- DOMAIN,messaging.engagement.office.com,SSID OpenAI
+- DOMAIN,hexsenofc-my.sharepoint.com,SSID OpenAI
+- DOMAIN,mobile.events.data.microsoft.com,SSID OpenAI
+- DOMAIN,go.trouter.teams.microsoft.com,SSID OpenAI
+- DOMAIN,cdn.designerapp.osi.office.net,SSID OpenAI
+- DOMAIN,graph.microsoft.com,SSID OpenAI
+- DOMAIN,teams.microsoft.com,SSID OpenAI
+- DOMAIN,pub-ent-usnc-13-t.trouter.teams.microsoft.com,SSID OpenAI
+- DOMAIN,substrate.office.com,SSID OpenAI
+- DOMAIN,recent.svc.cloud.microsoft,SSID OpenAI
+- DOMAIN,ols.officeapps.live.com,SSID OpenAI
+- DOMAIN,designer.microsoft.com,SSID OpenAI
+- DOMAIN,relcomms-prod-dagnegedescbeefs.b02.azurefd.net,SSID OpenAI
+- DOMAIN,support.content.office.net,SSID OpenAI
+- DOMAIN,login.microsoftonline.com,SSID OpenAI
+- DOMAIN,designerapp.officeapps.live.com,SSID OpenAI
+- DOMAIN,copilot.microsoft.com,SSID OpenAI
+- DOMAIN-SUFFIX,workers.dev,SSID节点选择
+- DOMAIN,fj.natzero.top,SSID节点选择
+- DOMAIN,cto.new,SSID节点选择
+- DOMAIN-SUFFIX,linux.do,SSID节点选择
+- DOMAIN-SUFFIX,perplexity.ai,SSID OpenAI
+- DOMAIN,www.perplexity.ai,SSID OpenAI
+- DOMAIN,media.aalah.me,SSID节点选择
+- DOMAIN,www.papalah.com,SSID节点选择
+- DOMAIN-SUFFIX,nodeseek.com,SSID自定义
+- DOMAIN,api.steampowered.com,SSID节点选择
+- DOMAIN,steamcommunity.com,SSID节点选择
+- DOMAIN-SUFFIX,gstatic.com,SSID节点选择
+- DOMAIN,kb.parallels.cn,SSID节点选择
+- DOMAIN-SUFFIX,t.co,SSID节点选择
+- DOMAIN-SUFFIX,twimg.com,SSID节点选择
+- DOMAIN-SUFFIX,x.com,SSID节点选择
+- DOMAIN-SUFFIX,discordapp.net,SSID节点选择
+- DOMAIN-SUFFIX,discordapp.com,SSID节点选择
+- DOMAIN-SUFFIX,discord.gg,SSID节点选择
+- DOMAIN,discord.com,SSID节点选择
+- DOMAIN,update.greasyfork.org,SSID节点选择
+- DOMAIN,greasyfork.org,SSID节点选择
+- DOMAIN,www.v2ex.com,SSID节点选择
+- DOMAIN,www.nodeseek.com,SSID节点选择
+- DOMAIN,wawo.wiki,SSID节点选择
+- DOMAIN-KEYWORD,github,SSID节点选择
+- DOMAIN,missav123.com,节点选择
+- DOMAIN,ios.prod.cloud.netflix.com,REJECT
+- DOMAIN,appboot.netflix.com,REJECT
+- DOMAIN,ios.ngp.prod.cloud.netflix.com,REJECT
+- DOMAIN,pk.khanwebhost.com,节点选择
+- DOMAIN-SUFFIX,openai.com,OpenAI
+- DOMAIN-SUFFIX,chatgpt.com,OpenAI
+- DOMAIN-SUFFIX,oaistatic.com,OpenAI
+- DOMAIN-SUFFIX,claude.ai,OpenAI
+- DOMAIN-SUFFIX,anthropic.com,OpenAI
+- DOMAIN-SUFFIX,gemini.google.com,OpenAI
+- DOMAIN-SUFFIX,bard.google.com,OpenAI
+- DOMAIN-SUFFIX,youtube.com,油管视频
+- DOMAIN-SUFFIX,googlevideo.com,油管视频
+- DOMAIN-SUFFIX,ytimg.com,油管视频
+- DOMAIN-SUFFIX,youtu.be,油管视频
+- DOMAIN-SUFFIX,netflix.com,奈飞视频
+- DOMAIN-SUFFIX,nflxvideo.net,奈飞视频
+- DOMAIN-SUFFIX,nflxso.net,奈飞视频
+- DOMAIN-SUFFIX,telegram.org,电报消息
+- DOMAIN-SUFFIX,t.me,电报消息
+- DOMAIN-SUFFIX,tdesktop.com,电报消息
+- DOMAIN-SUFFIX,tiktok.com,TikTok
+- DOMAIN-SUFFIX,tiktokv.com,TikTok
+- DOMAIN-SUFFIX,tiktokcdn.com,TikTok
+- DOMAIN-SUFFIX,apple.com,苹果服务
+- DOMAIN-SUFFIX,icloud.com,苹果服务
+- DOMAIN-SUFFIX,mzstatic.com,苹果服务
+- DOMAIN-SUFFIX,apilio.ai,SSID节点选择
+- GEOIP,CN,DIRECT
+- MATCH,FINAL
+keep-alive-interval: 15
+global-client-fingerprint: chrome
