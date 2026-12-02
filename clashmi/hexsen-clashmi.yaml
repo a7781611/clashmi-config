@@ -1,5 +1,6 @@
 # ClashMi / Mihomo config converted from Egern hexsen_1_zrfi.yaml
-# v5 2026-11-29: interval 120s -> 600s (10 min), health-check 300s -> 600s, provider update 3600s -> 86400s (daily)
+# v6 2026-12-02: 测速发现当前美国 OVH 节点延迟 244ms/负载360ms、下载29Mbps，卡顿主因是延迟不是带宽
+# v6: 默认改自动切换(优先港/新/日，延迟50-120ms)，OpenAI/奈飞/TikTok 仍走美国；测速间隔 600s->180s，容差 50->30，关闭 IPv6 防分流
 # v4 US-first: 节点选择默认美国节点, OpenAI/油管/奈飞/电报/国外媒体/TikTok/自定义均把美国节点放第二位
 # v3 optimized: 2 node pools (free18 + ermaozi), all region groups url-test, tolerance 50, lazy test
 # - Nodes: free-nodes provider (daily updated, jsDelivr, no paid token included)
@@ -13,14 +14,14 @@ mixed-port: 7890
 allow-lan: false
 mode: rule
 log-level: info
-ipv6: true
+ipv6: false
 unified-delay: true
 tcp-concurrent: true
 external-controller: 127.0.0.1:9090
 dns:
   enable: true
   listen: 0.0.0.0:53
-  ipv6: true
+  ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter:
@@ -67,7 +68,7 @@ proxy-providers:
     path: ./free-nodes.yaml
     health-check:
       enable: true
-      interval: 600
+      interval: 180
       url: http://www.gstatic.com/generate_204
   ermaozi-nodes:
     type: http
@@ -76,7 +77,7 @@ proxy-providers:
     path: ./ermaozi-nodes.yaml
     health-check:
       enable: true
-      interval: 600
+      interval: 180
       url: http://www.gstatic.com/generate_204
 proxy-groups:
 - name: FINAL
@@ -87,8 +88,8 @@ proxy-groups:
 - name: 节点选择
   type: select
   proxies:
-  - 美国节点
   - 自动切换
+  - 美国节点
   - 香港节点
   - 狮城节点
   - 日本节点
@@ -119,9 +120,9 @@ proxy-groups:
   - 印度节点
   - 德国节点
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: 负载均衡
   type: load-balance
@@ -137,7 +138,7 @@ proxy-groups:
   - 德国节点
   - 自动切换
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   strategy: consistent-hashing
   timeout: 3000
 - name: 故障转移
@@ -153,7 +154,7 @@ proxy-groups:
   - 台湾节点
   - 德国节点
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
 - name: 代理
   type: select
@@ -183,8 +184,8 @@ proxy-groups:
 - name: 奈飞视频
   type: select
   proxies:
-  - 节点选择
   - 美国节点
+  - 节点选择
   - 狮城节点
   - 香港节点
   - 台湾节点
@@ -193,7 +194,7 @@ proxy-groups:
   - pakestan
   - 印度节点
   url: http://cp.cloudflare.com/generate_204
-  interval: 600
+  interval: 180
 - name: 油管视频
   type: select
   proxies:
@@ -207,12 +208,12 @@ proxy-groups:
   - pakestan
   - 印度节点
   url: http://cp.cloudflare.com/generate_204
-  interval: 600
+  interval: 180
 - name: OpenAI
   type: select
   proxies:
-  - 节点选择
   - 美国节点
+  - 节点选择
   - 日本节点
   - 韩国节点
   - 狮城节点
@@ -229,7 +230,7 @@ proxy-groups:
   - pakestan
   - 印度节点
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
 - name: 电报消息
   type: select
   proxies:
@@ -243,7 +244,7 @@ proxy-groups:
   - pakestan
   - 印度节点
   url: http://cp.cloudflare.com/generate_204
-  interval: 600
+  interval: 180
 - name: 国外媒体
   type: select
   proxies:
@@ -257,87 +258,87 @@ proxy-groups:
   - pakestan
   - 印度节点
   url: http://cp.cloudflare.com/generate_204
-  interval: 600
+  interval: 180
 - name: 香港节点
   type: url-test
   use: *id001
   filter: (?i)(港|HK|Hong)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: 狮城节点
   type: url-test
   use: *id001
   filter: (?i)(新加坡|坡|狮城|SG|Singapore)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: 日本节点
   type: url-test
   use: *id001
   filter: (?i)(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: 台湾节点
   type: url-test
   use: *id001
   filter: (?i)(台|TW|Tai)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: 韩国节点
   type: url-test
   use: *id001
   filter: (?i)(KR|Korea|KOR|首尔|韩|韓)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: 美国节点
   type: url-test
   use: *id001
   filter: (?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: pakestan
   type: url-test
   use: *id001
   filter: (?i)(基|PK)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: 印度节点
   type: url-test
   use: *id001
   filter: (?i)(印|In)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: 德国节点
   type: url-test
   use: *id001
   filter: (?i)(德|de)
   url: http://www.gstatic.com/generate_204
-  interval: 600
+  interval: 180
   timeout: 3000
-  tolerance: 50
+  tolerance: 30
   lazy: true
 - name: SSID节点选择
   type: select
